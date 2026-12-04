@@ -1,6 +1,8 @@
 
 using DemoMVC.Data;
 using DemoMVC.Models;
+using DemoMVC.Services.Authorization;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -21,6 +23,7 @@ namespace DemoMVC.Controllers
         }
 
         // GET: /Departments
+        [RequirePermission("Departments.Index")]
         public async Task<IActionResult> Index(
             string? searchTerm,
             int page = 1,
@@ -77,6 +80,7 @@ namespace DemoMVC.Controllers
         }
 
         [HttpGet]
+        [RequirePermission("Departments.Details")]
         public async Task<IActionResult> Details(int? id)
         {
             if (id == null)
@@ -103,12 +107,14 @@ namespace DemoMVC.Controllers
         }
 
         [HttpGet]
+        [RequirePermission("Departments.Create")]
         public IActionResult Create()
         {
             return PartialView("_CreateModal", new Department());
         }
 
         [HttpPost]
+        [RequirePermission("Departments.Create")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(Department department)
         {
@@ -140,6 +146,7 @@ namespace DemoMVC.Controllers
         }
 
         [HttpGet]
+        [RequirePermission("Departments.Edit")]
         public async Task<IActionResult> Edit(int? id)
         {
             if (id == null)
@@ -158,6 +165,7 @@ namespace DemoMVC.Controllers
         }
 
         [HttpPost]
+        [RequirePermission("Departments.Edit")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(int id, Department department)
         {
@@ -212,6 +220,7 @@ namespace DemoMVC.Controllers
         }
 
         [HttpGet]
+        [RequirePermission("Departments.Delete")]
         public async Task<IActionResult> Delete(int? id)
         {
             if (id == null)
@@ -233,6 +242,7 @@ namespace DemoMVC.Controllers
         }
 
         [HttpPost]
+        [RequirePermission("Departments.Delete")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {

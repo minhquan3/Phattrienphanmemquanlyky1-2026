@@ -1,0 +1,35 @@
+@model IReadOnlyList<DemoMVC.Models.Administration.RolePermissionSummaryViewModel>
+
+@{
+    ViewData["Title"] = "Phân quyền Role";
+}
+
+<h1>Phân quyền Role</h1>
+
+@if (TempData["StatusMessage"] is string statusMessage)
+{
+    <div class="alert alert-success" role="status">@statusMessage</div>
+}
+
+<p>Chọn Role để xem, cấp hoặc thu hồi quyền cho các thao tác trong ứng dụng.</p>
+
+<div class="table-responsive">
+    <table class="table table-bordered table-striped align-middle">
+        <thead>
+            <tr><th>Role</th><th>Thao tác</th></tr>
+        </thead>
+        <tbody>
+            @foreach (var role in Model)
+            {
+                <tr>
+                    <td>@role.RoleName</td>
+                    <td>
+                        <a asp-action="Manage" asp-route-roleId="@role.RoleId" class="btn btn-sm btn-primary">
+                            Quản lý quyền
+                        </a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

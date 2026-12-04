@@ -1,0 +1,15 @@
+@{
+    ViewData["Title"] = "Kiểm tra email";
+}
+
+<div class="alert alert-info" role="status">
+    <p>Nếu yêu cầu đăng ký hợp lệ, hướng dẫn xác nhận sẽ được gửi đến địa chỉ email đã cung cấp.</p>
+    <p class="mb-0">Nếu chưa nhận được thư, bạn có thể yêu cầu gửi lại hướng dẫn xác nhận.</p>
+</div>
+
+<a asp-controller="Account" asp-action="ResendConfirmation" class="btn btn-primary">
+    Gửi lại email xác nhận
+</a>
+<a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary">
+    Về trang chủ
+</a>

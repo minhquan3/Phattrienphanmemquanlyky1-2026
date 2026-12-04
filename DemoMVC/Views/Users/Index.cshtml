@@ -1,0 +1,56 @@
+@model DemoMVC.Models.Administration.UserListViewModel
+
+@{
+    ViewData["Title"] = "Quản lý người dùng";
+}
+
+<h1>Quản lý người dùng</h1>
+
+@if (TempData["StatusMessage"] is string statusMessage)
+{
+    <div class="alert alert-success" role="status">@statusMessage</div>
+}
+@if (TempData["ErrorMessage"] is string errorMessage)
+{
+    <div class="alert alert-danger" role="alert">@errorMessage</div>
+}
+
+<form asp-action="Index" method="get" class="row g-2 mb-3">
+    <div class="col-md-8">
+        <label for="searchTerm" class="form-label">Tìm theo email hoặc tên đăng nhập</label>
+        <input id="searchTerm" name="searchTerm" value="@Model.SearchTerm" class="form-control" />
+    </div>
+    <div class="col-md-4 align-self-end">
+        <button type="submit" class="btn btn-primary">Tìm kiếm</button>
+    </div>
+</form>
+
+<div class="table-responsive">
+    <table class="table table-bordered table-striped align-middle">
+        <thead>
+            <tr>
+                <th>Email / tên đăng nhập</th>
+                <th>Role</th>
+                <th>Thao tác</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var user in Model.Users)
+            {
+                <tr>
+                    <td>@user.Email</td>
+                    <td>@string.Join(", ", user.Roles)</td>
+                    <td>
+                        <a asp-action="EditRoles" asp-route-id="@user.Id" class="btn btn-sm btn-warning">
+                            Quản lý Role
+                        </a>
+                    </td>
+                </tr>
+            }
+            @if (Model.Users.Count == 0)
+            {
+                <tr><td colspan="3" class="text-center">Không tìm thấy người dùng.</td></tr>
+            }
+        </tbody>
+    </table>
+</div>

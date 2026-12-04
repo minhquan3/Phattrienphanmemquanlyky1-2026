@@ -1,6 +1,8 @@
 
 using DemoMVC.Data;
 using DemoMVC.Models;
+using DemoMVC.Services.Authorization;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
@@ -65,6 +67,7 @@ namespace DemoMVC.Controllers
             return value?.Trim() ?? string.Empty;
         }
 
+        [RequirePermission("Student.Index")]
         public async Task<IActionResult> Index(
             string? keyword,
             int? departmentId,
@@ -132,6 +135,7 @@ namespace DemoMVC.Controllers
         }
 
         [HttpGet]
+        [RequirePermission("Student.Details")]
         public async Task<IActionResult> Details(int? id)
         {
             if (id == null)
@@ -157,6 +161,7 @@ namespace DemoMVC.Controllers
         }
 
         [HttpGet]
+        [RequirePermission("Student.Create")]
         public async Task<IActionResult> Create()
         {
             await LoadDepartmentsAsync();
@@ -164,6 +169,7 @@ namespace DemoMVC.Controllers
         }
 
         [HttpPost]
+        [RequirePermission("Student.Create")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(Student student)
         {
@@ -226,6 +232,7 @@ namespace DemoMVC.Controllers
         }
 
         [HttpGet]
+        [RequirePermission("Student.Edit")]
         public async Task<IActionResult> Edit(int? id)
         {
             if (id == null)
@@ -245,6 +252,7 @@ namespace DemoMVC.Controllers
         }
 
         [HttpPost]
+        [RequirePermission("Student.Edit")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(int id, Student student)
         {
@@ -330,6 +338,7 @@ namespace DemoMVC.Controllers
         }
 
         [HttpGet]
+        [RequirePermission("Student.Delete")]
         public async Task<IActionResult> Delete(int? id)
         {
             if (id == null)
@@ -350,6 +359,7 @@ namespace DemoMVC.Controllers
         }
 
         [HttpPost]
+        [RequirePermission("Student.Delete")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {

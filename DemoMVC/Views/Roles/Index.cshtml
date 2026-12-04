@@ -1,0 +1,48 @@
+@model IReadOnlyList<DemoMVC.Models.Administration.RoleSummaryViewModel>
+
+@{
+    ViewData["Title"] = "Quản lý Role";
+}
+
+<h1>Quản lý Role</h1>
+
+@if (TempData["StatusMessage"] is string statusMessage)
+{
+    <div class="alert alert-success" role="status">@statusMessage</div>
+}
+@if (TempData["ErrorMessage"] is string errorMessage)
+{
+    <div class="alert alert-danger" role="alert">@errorMessage</div>
+}
+
+<p>
+    <a asp-action="Create" class="btn btn-primary">Tạo Role</a>
+</p>
+
+<div class="table-responsive">
+    <table class="table table-bordered table-striped align-middle">
+        <thead>
+            <tr>
+                <th>Tên Role</th>
+                <th>Số người dùng</th>
+                <th>Thao tác</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var role in Model)
+            {
+                <tr>
+                    <td>@role.Name</td>
+                    <td>@role.UserCount</td>
+                    <td class="d-flex gap-2">
+                        <a asp-action="Edit" asp-route-id="@role.Id" class="btn btn-sm btn-warning">Sửa</a>
+                        <form asp-action="Delete" asp-route-id="@role.Id" method="post"
+                              onsubmit="return confirm('Bạn có chắc muốn xóa Role này?');">
+                            <button type="submit" class="btn btn-sm btn-danger">Xóa</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

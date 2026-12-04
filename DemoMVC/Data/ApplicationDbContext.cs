@@ -1,10 +1,12 @@
 
 using DemoMVC.Models;
+using DemoMVC.Models.Authorization;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 
 namespace DemoMVC.Data
 {
-    public class ApplicationDbContext : DbContext
+    public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
     {
         public ApplicationDbContext(
             DbContextOptions<ApplicationDbContext> options)
@@ -17,6 +19,8 @@ namespace DemoMVC.Data
 
         // Bảng khoa
         public DbSet<Department> Departments { get; set; }
+        public DbSet<Permission> Permissions { get; set; }
+        public DbSet<RolePermission> RolePermissions { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -38,6 +42,38 @@ namespace DemoMVC.Data
             modelBuilder.Entity<Student>()
                 .HasIndex(s => s.StudentCode)
                 .IsUnique();
+
+            modelBuilder.Entity<Permission>(entity =>
+            {
+                entity.HasKey(permission => permission.Key);
+                entity.Property(permission => permission.Key)
+                    .HasMaxLength(128);
+                entity.Property(permission => permission.Name)
+                    .HasMaxLength(150)
+                    .IsRequired();
+                entity.Property(permission => permission.Description)
+                    .HasMaxLength(400)
+                    .IsRequired();
+            });
+
+            modelBuilder.Entity<RolePermission>(entity =>
+            {
+                entity.HasKey(rolePermission => new
+                {
+                    rolePermission.RoleId,
+                    rolePermission.PermissionKey
+                });
+
+                entity.HasOne(rolePermission => rolePermission.Role)
+                    .WithMany()
+                    .HasForeignKey(rolePermission => rolePermission.RoleId)
+                    .OnDelete(DeleteBehavior.Cascade);
+
+                entity.HasOne(rolePermission => rolePermission.Permission)
+                    .WithMany(permission => permission.RolePermissions)
+                    .HasForeignKey(rolePermission => rolePermission.PermissionKey)
+                    .OnDelete(DeleteBehavior.Cascade);
+            });
         }
     }
 }

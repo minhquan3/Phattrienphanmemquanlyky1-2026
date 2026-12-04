@@ -1,0 +1,31 @@
+@model DemoMVC.Models.Administration.RolePermissionAssignmentViewModel
+
+@{
+    ViewData["Title"] = "Quản lý quyền Role";
+}
+
+<h1>Quản lý quyền: @Model.RoleName</h1>
+<p>Thay đổi được kiểm tra trực tiếp trên máy chủ và có hiệu lực ngay.</p>
+
+<form asp-action="Manage" method="post" class="card card-body">
+    <input asp-for="RoleId" type="hidden" />
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <fieldset class="mb-3">
+        <legend class="fs-6">Quyền theo Controller.Action</legend>
+        @foreach (var permission in Model.Permissions)
+        {
+            <div class="form-check mb-2">
+                <input class="form-check-input" type="checkbox" name="SelectedPermissionKeys"
+                       value="@permission.Key" id="permission-@permission.Key" checked="@permission.Selected" />
+                <label class="form-check-label" for="permission-@permission.Key">
+                    <strong>@permission.Name</strong>
+                    <span class="text-muted">(@permission.Key) — @permission.Description</span>
+                </label>
+            </div>
+        }
+    </fieldset>
+    <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-primary">Lưu quyền</button>
+        <a asp-action="Index" class="btn btn-secondary">Hủy</a>
+    </div>
+</form>

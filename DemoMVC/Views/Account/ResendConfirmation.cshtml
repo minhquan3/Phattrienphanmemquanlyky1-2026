@@ -1,0 +1,29 @@
+@model DemoMVC.Models.Account.ResendConfirmationViewModel
+
+@{
+    ViewData["Title"] = "Gửi lại email xác nhận";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5">
+        <h1 class="h3 mb-3">Gửi lại email xác nhận</h1>
+        <p>Nếu địa chỉ email đủ điều kiện, hướng dẫn xác nhận sẽ được gửi.</p>
+        <form asp-action="ResendConfirmation" method="post">
+            @Html.AntiForgeryToken()
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+            <div class="mb-3">
+                <label asp-for="Email" class="form-label"></label>
+                <input asp-for="Email" class="form-control" autocomplete="email" />
+                <span asp-validation-for="Email" class="text-danger"></span>
+            </div>
+            <button type="submit" class="btn btn-primary">Gửi yêu cầu</button>
+            <a asp-controller="Account" asp-action="Login" class="btn btn-outline-secondary">
+                Về đăng nhập
+            </a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,8 +1,25 @@
 
 @model DemoMVC.Models.PagedResult<DemoMVC.Models.Student>
+@inject Microsoft.AspNetCore.Authorization.IAuthorizationService AuthorizationService
 
 @{
     ViewData["Title"] = "Danh sách sinh viên";
+    var canViewDetails = (await AuthorizationService.AuthorizeAsync(
+        User,
+        null,
+        "Permission:Student.Details")).Succeeded;
+    var canCreateStudents = (await AuthorizationService.AuthorizeAsync(
+        User,
+        null,
+        "Permission:Student.Create")).Succeeded;
+    var canEditStudents = (await AuthorizationService.AuthorizeAsync(
+        User,
+        null,
+        "Permission:Student.Edit")).Succeeded;
+    var canDeleteStudents = (await AuthorizationService.AuthorizeAsync(
+        User,
+        null,
+        "Permission:Student.Delete")).Succeeded;
 }
 
 <h1>Danh sách sinh viên</h1>
@@ -29,7 +46,10 @@
                 </select>
             </div>
             <div class="col-md-3 text-end">
-                <button type="button" class="btn btn-primary" id="btnOpenCreateStudentModal">Thêm sinh viên</button>
+                @if (canCreateStudents)
+                {
+                    <button type="button" class="btn btn-primary" id="btnOpenCreateStudentModal">Thêm sinh viên</button>
+                }
             </div>
         </div>
     </div>
@@ -67,9 +87,18 @@
                         <td>@(student.Department?.DepartmentName ?? "Chưa phân khoa")</td>
                         <td>
                             <div class="d-flex flex-wrap gap-1">
-                                <button type="button" class="btn btn-info btn-sm btn-details-student" data-id="@student.Id">Chi tiết</button>
-                                <button type="button" class="btn btn-warning btn-sm btn-edit-student" data-id="@student.Id">Sửa</button>
-                                <button type="button" class="btn btn-danger btn-sm btn-delete-student" data-id="@student.Id">Xóa</button>
+                                @if (canViewDetails)
+                                {
+                                    <button type="button" class="btn btn-info btn-sm btn-details-student" data-id="@student.Id">Chi tiết</button>
+                                }
+                                @if (canEditStudents)
+                                {
+                                    <button type="button" class="btn btn-warning btn-sm btn-edit-student" data-id="@student.Id">Sửa</button>
+                                }
+                                @if (canDeleteStudents)
+                                {
+                                    <button type="button" class="btn btn-danger btn-sm btn-delete-student" data-id="@student.Id">Xóa</button>
+                                }
                             </div>
                         </td>
                     </tr>

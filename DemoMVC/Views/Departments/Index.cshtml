@@ -1,8 +1,25 @@
 
 @model DemoMVC.Models.PagedResult<DemoMVC.Models.Department>
+@inject Microsoft.AspNetCore.Authorization.IAuthorizationService AuthorizationService
 
 @{
     ViewData["Title"] = "Danh sách khoa";
+    var canViewDetails = (await AuthorizationService.AuthorizeAsync(
+        User,
+        null,
+        "Permission:Departments.Details")).Succeeded;
+    var canCreateDepartments = (await AuthorizationService.AuthorizeAsync(
+        User,
+        null,
+        "Permission:Departments.Create")).Succeeded;
+    var canEditDepartments = (await AuthorizationService.AuthorizeAsync(
+        User,
+        null,
+        "Permission:Departments.Edit")).Succeeded;
+    var canDeleteDepartments = (await AuthorizationService.AuthorizeAsync(
+        User,
+        null,
+        "Permission:Departments.Delete")).Succeeded;
 }
 
 <h1>Danh sách khoa</h1>
@@ -17,7 +34,10 @@
                 <input id="departmentSearch" type="text" class="form-control" value="@Model.SearchTerm" placeholder="Tìm theo mã, tên, mô tả..." />
             </div>
             <div class="col-md-4 text-end">
-                <button type="button" class="btn btn-primary" id="btnOpenCreateDepartmentModal">Thêm khoa</button>
+                @if (canCreateDepartments)
+                {
+                    <button type="button" class="btn btn-primary" id="btnOpenCreateDepartmentModal">Thêm khoa</button>
+                }
             </div>
         </div>
     </div>
@@ -43,9 +63,18 @@
                         <td>@department.DepartmentName</td>
                         <td>@(string.IsNullOrWhiteSpace(department.Description) ? "-" : department.Description)</td>
                         <td>
-                            <button type="button" class="btn btn-info btn-sm btn-details-department" data-id="@department.DepartmentId">Chi tiết</button>
-                            <button type="button" class="btn btn-warning btn-sm btn-edit-department" data-id="@department.DepartmentId">Sửa</button>
-                            <button type="button" class="btn btn-danger btn-sm btn-delete-department" data-id="@department.DepartmentId">Xóa</button>
+                            @if (canViewDetails)
+                            {
+                                <button type="button" class="btn btn-info btn-sm btn-details-department" data-id="@department.DepartmentId">Chi tiết</button>
+                            }
+                            @if (canEditDepartments)
+                            {
+                                <button type="button" class="btn btn-warning btn-sm btn-edit-department" data-id="@department.DepartmentId">Sửa</button>
+                            }
+                            @if (canDeleteDepartments)
+                            {
+                                <button type="button" class="btn btn-danger btn-sm btn-delete-department" data-id="@department.DepartmentId">Xóa</button>
+                            }
                         </td>
                     </tr>
                 }

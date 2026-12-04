@@ -1,0 +1,19 @@
+@model bool
+
+@{
+    ViewData["Title"] = "Xác nhận email";
+}
+
+@if (Model)
+{
+    <div class="alert alert-success" role="status">
+        Email đã được xác nhận. Bạn có thể đăng nhập.
+    </div>
+    <a asp-controller="Account" asp-action="Login" class="btn btn-primary">Đăng nhập</a>
+}
+else
+{
+    <div class="alert alert-danger" role="alert">
+        Không thể xác nhận email bằng liên kết này. Liên kết có thể không hợp lệ hoặc đã hết hạn.
+    </div>
+}
