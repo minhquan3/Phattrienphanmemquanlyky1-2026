@@ -1,0 +1,110 @@
+@model DemoMVC.Models.Import.ExcelImportViewModel
+
+@{
+    ViewData["Title"] = "Nhập dữ liệu Excel";
+}
+
+<h1>Nhập dữ liệu Excel</h1>
+
+<div class="alert alert-info">
+    <p class="mb-1">Chỉ hỗ trợ file .xlsx, tối đa 10 MB và 5.000 dòng dữ liệu.</p>
+    <p class="mb-1">
+        Departments: cột bắt buộc <code>DepartmentName</code>, cột tùy chọn <code>Description</code>.
+        Không nhập DepartmentId vì hệ thống tự tạo khóa.
+    </p>
+    <p class="mb-0">
+        Students: các cột <code>StudentCode</code>, <code>Fullname</code>, <code>Address</code>,
+        <code>Email</code>, <code>Age</code>, <code>GPA</code>, <code>University</code>;
+        <code>DepartmentId</code> tùy chọn và phải tồn tại nếu có giá trị.
+    </p>
+    <p class="mb-1">
+        Permissions: các cột <code>Key</code>, <code>Name</code>, <code>Description</code>.
+    </p>
+    <p class="mb-0">
+        RolePermissions: các cột <code>RoleId</code>, <code>PermissionKey</code>.
+        Permission dùng khóa chính <code>Key</code> (không có cột PermissionId);
+        RoleId và PermissionKey phải tồn tại.
+    </p>
+</div>
+
+<form asp-action="Import" method="post" enctype="multipart/form-data" id="excelImportForm">
+    @Html.AntiForgeryToken()
+
+    <div class="mb-3">
+        <label asp-for="TableName" class="form-label">Bảng dữ liệu</label>
+        <select asp-for="TableName" class="form-select">
+            <option value="Departments">Departments (Khoa)</option>
+            <option value="Students">Students (Sinh viên)</option>
+            <option value="Permissions">Permissions (Quyền)</option>
+            <option value="RolePermissions">RolePermissions (Gán quyền cho Role)</option>
+        </select>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Mode" class="form-label">Chế độ nhập</label>
+        <select asp-for="Mode" class="form-select">
+            <option value="Append">Ghi bổ sung</option>
+            <option value="Overwrite">Ghi đè</option>
+        </select>
+        <div class="form-text">
+            Ghi đè Students sẽ thay toàn bộ sinh viên. Ghi đè Departments chỉ được phép
+            khi không có sinh viên tham chiếu đến khoa hiện tại. Ghi đè Permissions bị từ chối
+            nếu file làm mất Permission đang được gán; ghi đè RolePermissions giữ nguyên toàn bộ
+            liên kết quyền hiện có của Admin.
+        </div>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="File" class="form-label">File Excel (.xlsx)</label>
+        <input asp-for="File" type="file" class="form-control" accept=".xlsx" />
+    </div>
+
+    <div class="form-check mb-3">
+        <input asp-for="Confirmed" class="form-check-input" />
+        <label asp-for="Confirmed" class="form-check-label">
+            Tôi xác nhận nhập bảng và chế độ đã chọn; thao tác ghi đè có thể thay thế dữ liệu hiện có
+            và liên kết quyền, ngoại trừ các liên kết Admin được bảo vệ.
+        </label>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Kiểm tra và nhập</button>
+</form>
+
+@if (Model.Result.RowsRead > 0 || Model.Result.Errors.Count > 0)
+{
+    <section class="mt-4" aria-live="polite">
+        <h2 class="h5">Kết quả</h2>
+        <p>Dòng đọc được: @Model.Result.RowsRead</p>
+        <p>Dòng nhập thành công: @Model.Result.RowsImported</p>
+        @if (Model.Result.Errors.Count > 0)
+        {
+            <div class="alert alert-danger">
+                <strong>Không nhập được dữ liệu:</strong>
+                <ul class="mb-0">
+                    @foreach (var error in Model.Result.Errors)
+                    {
+                        <li>@error</li>
+                    }
+                </ul>
+            </div>
+        }
+        else
+        {
+            <div class="alert alert-success">
+                Nhập thành công @Model.Result.RowsImported dòng.
+            </div>
+        }
+    </section>
+}
+
+@section Scripts {
+    <script>
+        document.getElementById('excelImportForm').addEventListener('submit', function (event) {
+            const mode = document.getElementById('Mode').value;
+            if (mode === 'Overwrite' &&
+                !window.confirm('Bạn chắc chắn muốn ghi đè dữ liệu của bảng đã chọn?')) {
+                event.preventDefault();
+            }
+        });
+    </script>
+}
